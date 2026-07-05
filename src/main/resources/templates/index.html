@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Welcome to HMS</title>
+    <link rel="stylesheet" th:href="@{/css/style.css(v=2.1)}">
+    <style>
+        .auth-card {
+            width: 100%;
+            background: #ffffff;
+            border-radius: 24px;
+            box-shadow: var(--shadow-xl);
+            overflow: hidden;
+        }
+        .auth-header {
+            background: linear-gradient(135deg, #df6e53 0%, #d06a4c 100%);
+            padding: 30px 25px;
+            color: white;
+            text-align: center;
+        }
+        .auth-header h2 {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+        .auth-header p {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-top: 4px;
+            font-weight: 500;
+        }
+        .auth-body {
+            padding: 40px 30px;
+        }
+        .desc-text {
+            color: var(--text-muted);
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+        .btn-group .btn {
+            flex: 1;
+            padding: 14px;
+        }
+        .signup-toggle-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            font-size: 13px;
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .signup-toggle-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <!-- Landing View -->
+        <div id="landing-card" class="auth-card" th:style="${param.action != null && param.action[0] == 'signup'} ? 'display: none;' : 'display: block;'">
+            <div class="auth-header">
+                <div style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 4px;">
+                    <svg style="width: 28px; height: 28px; fill: white;" viewBox="0 0 24 24">
+                        <path d="M12,2C6.47,2 2,6.47 2,12C2,17.53 6.47,22 12,22C17.53,22 22,17.53 22,12C22,6.47 17.53,2 12,2M17,13H13V17H11V13H7V11H11V7H13V11H17V13Z"/>
+                    </svg>
+                    <h2 style="font-size: 26px;">HMS</h2>
+                </div>
+                <p>Caring For Your Health</p>
+            </div>
+            <div class="auth-body">
+                <div style="text-align: center; margin-bottom: 24px; background: var(--bg-main); padding: 10px; border-radius: 16px;">
+                    <img th:src="@{/images/clinic_illustration.png}" alt="Compassionate Care" style="max-width: 100%; height: auto; border-radius: 12px; display: block; margin: 0 auto; mix-blend-mode: multiply;" />
+                </div>
+                <h3 class="welcome-title" style="margin-bottom: 12px;">Compassionate Care</h3>
+                <p class="desc-text">
+                    Experience secure, convenient, and compassionate healthcare management. Request checkups, view your clinical history, and manage active billing with ease.
+                </p>
+                <div class="btn-group">
+                    <a href="/login" class="btn btn-primary">Login</a>
+                    <a href="/?action=signup" class="btn btn-secondary">Sign Up</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Signup View -->
+        <div id="signup-card" class="auth-card" th:style="${param.action != null && param.action[0] == 'signup'} ? 'display: block;' : 'display: none;'">
+            <div class="auth-header">
+                <div style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 4px;">
+                    <svg style="width: 28px; height: 28px; fill: white;" viewBox="0 0 24 24">
+                        <path d="M12,2C6.47,2 2,6.47 2,12C2,17.53 6.47,22 12,22C17.53,22 22,17.53 22,12C22,6.47 17.53,2 12,2M17,13H13V17H11V13H7V11H11V7H13V11H17V13Z"/>
+                    </svg>
+                    <h2 style="font-size: 26px;">HMS</h2>
+                </div>
+                <p>Caring For Your Health</p>
+            </div>
+            <div class="auth-body">
+                <h3 class="welcome-title" style="margin-bottom: 25px;">Create Account</h3>
+                
+                <div th:if="${signupError}" class="alert alert-danger" th:text="${signupError}"></div>
+
+                <form action="/signup" method="post">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" name="name" class="form-control" placeholder="Enter Full Name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" name="username" class="form-control" placeholder="Enter Username" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" name="email" class="form-control" placeholder="Enter Email" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" name="password" class="form-control" placeholder="Enter Password" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Role</label>
+                        <select name="role" class="form-control" required>
+                            <option value="" disabled selected>Select Role</option>
+                            <option value="Patient">Patient</option>
+                            <option value="Admin">Admin</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%; padding: 14px; margin-top: 10px;">Create Account</button>
+                </form>
+                <a href="/" class="signup-toggle-link">Back to Welcome</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

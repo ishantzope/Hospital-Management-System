@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>System History Log - HMS</title>
+    <link rel="stylesheet" th:href="@{/css/style.css(v=2.1)}">
+    <style>
+        .back-btn {
+            background: transparent;
+            color: var(--text-main);
+            border: 1.5px solid var(--border-color);
+            padding: 10px 20px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 700;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .back-btn:hover {
+            background: var(--primary-light);
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="app-title-section">
+                <h1>
+                    <svg style="width: 24px; height: 24px; fill: var(--primary);" viewBox="0 0 24 24">
+                        <path d="M12,2C6.47,2 2,6.47 2,12C2,17.53 6.47,22 12,22C17.53,22 22,17.53 22,12C22,6.47 17.53,2 12,2M17,13H13V17H11V13H7V11H11V7H13V11H17V13Z"/>
+                    </svg>
+                    History Logs
+                </h1>
+                <p>Hospital Management System Action History</p>
+            </div>
+            <div class="header-actions">
+                <a th:href="${isAdmin} ? '/admin/dashboard' : '/patient/dashboard'" class="back-btn">&larr; Back</a>
+            </div>
+        </header>
+
+        <!-- Body -->
+        <div class="content-body">
+            <h3 style="font-size: 18px; margin-bottom: 20px; color: #2d3748; font-weight: 700;">System Event Log</h3>
+            <div class="table-container">
+                <table class="app-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 100px;">Event ID</th>
+                            <th>Description</th>
+                            <th>Timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="history : ${historyList}">
+                            <td th:text="${'#' + history.id}">#1</td>
+                            <td th:text="${history.description}" style="font-weight: 500;">User self Created: ish</td>
+                            <td th:text="${history.date}" style="color: #718096;">25/05/2026, 17:13:10</td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(historyList)}">
+                            <td colspan="3" style="text-align: center; color: #718096; padding: 25px; font-weight: 500;">No system logs recorded.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Patient Dashboard - HMS</title>
+    <link rel="stylesheet" th:href="@{/css/style.css(v=2.1)}">
+    <!-- React, ReactDOM, and Babel for interactive features (Production CDNs) -->
+    <script src="https://cdn.jsdelivr.net/npm/react@18.2.0/umd/react.production.min.js" crossorigin></script>
+    <script src="https://cdn.jsdelivr.net/npm/react-dom@18.2.0/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.22.20/babel.min.js"></script>
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        window.patientMedicalRecords = /*[[${histories}]]*/ [];
+        /*]]>*/
+    </script>
+    <style>
+        .patient-welcome-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .patient-welcome-section h2 {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--text-main);
+            letter-spacing: -0.5px;
+        }
+        .patient-welcome-section p {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-top: 6px;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="app-title-section">
+                <h1>
+                    <svg style="width: 24px; height: 24px; fill: var(--primary);" viewBox="0 0 24 24">
+                        <path d="M12,2C6.47,2 2,6.47 2,12C2,17.53 6.47,22 12,22C17.53,22 22,17.53 22,12C22,6.47 17.53,2 12,2M17,13H13V17H11V13H7V11H11V7H13V11H17V13Z"/>
+                    </svg>
+                    HMS
+                </h1>
+                <p>Caring For Your Health & Healing</p>
+            </div>
+            <div class="header-actions">
+                <a href="/logout" class="btn btn-white">Logout</a>
+            </div>
+        </header>
+
+        <!-- Body -->
+        <div class="content-body">
+            <!-- Welcome details -->
+            <div class="patient-welcome-section">
+                <h2>Welcome, <span th:text="${patient.name}">Patient</span></h2>
+                <p>Patient Care ID: <strong th:text="${patient.id}">12</strong></p>
+            </div>
+
+            <!-- Notifications -->
+            <div th:if="${param.appointmentSuccess}" class="alert alert-success">
+                <svg style="width:20px;height:20px;fill:currentColor;" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12S6.5 22 12 22 22 17.5 22 12 17.5 2 12 2M10 17L5 12L6.41 10.59L10 14.17L17.59 6.58L19 8L10 17Z"/></svg>
+                Appointment requested successfully! Consultation fee of ₹250.00 has been added to your bill.
+            </div>
+            <div th:if="${param.paymentSuccess}" class="alert alert-success">
+                <svg style="width:20px;height:20px;fill:currentColor;" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12S6.5 22 12 22 22 17.5 22 12 17.5 2 12 2M10 17L5 12L6.41 10.59L10 14.17L17.59 6.58L19 8L10 17Z"/></svg>
+                Payment processed successfully. Your active care balance has been updated.
+            </div>
+            <div th:if="${param.profileSuccess}" class="alert alert-success">
+                <svg style="width:20px;height:20px;fill:currentColor;" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12S6.5 22 12 22 22 17.5 22 12 17.5 2 12 2M10 17L5 12L6.41 10.59L10 14.17L17.59 6.58L19 8L10 17Z"/></svg>
+                Your profile has been successfully updated.
+            </div>
+
+            <div class="balance-card">
+                <!-- EKG Heartbeat Line decoration -->
+                <svg style="position: absolute; bottom: 0; left: 0; width: 100%; height: 50px; stroke: rgba(255,255,255,0.06); fill: none; pointer-events: none;" viewBox="0 0 100 30" preserveAspectRatio="none">
+                    <path d="M0,15 L30,15 L35,5 L40,25 L45,12 L48,18 L50,15 L100,15" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" />
+                </svg>
+                <div class="balance-title">Active Care Balance</div>
+                <div class="balance-amount">₹ <span th:text="${#numbers.formatDecimal(patient.pendingBill, 1, 2)}">0.00</span></div>
+                <a href="/patient/invoice/download" class="btn btn-outline-white" style="margin-top: 15px; display: inline-block; position: relative; z-index: 2;">Download Billing Invoice</a>
+            </div>
+
+            <!-- Actions grid mimicking VBS with SVG icons -->
+            <div class="actions-grid">
+                <button type="button" class="action-btn btn-withdraw" onclick="showTab('book-appointment')">
+                    <svg viewBox="0 0 24 24"><path d="M19,19H5V8H19M19,3H18V1H16V3H8V1H6V3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5A2,2 0 0,0 19,3M12,10.5H14V12.5H16V14.5H14V16.5H12V14.5H10V12.5H12V10.5Z" /></svg>
+                    Request Care
+                </button>
+                <button type="button" class="action-btn btn-deposit" onclick="showTab('pay-bill')">
+                    <svg viewBox="0 0 24 24"><path d="M20 4H4C2.89 4 2 4.89 2 6V18C2 19.11 2.89 20 4 20H20C21.11 20 22 19.11 22 18V6C22 4.89 21.11 4 20 4M20 18H4V12H20V18M20 8H4V6H20V8M5 14H8V16H5V14M10 14H15V16H10V14" /></svg>
+                    Pay Bill
+                </button>
+                <button type="button" class="action-btn btn-transfer" onclick="showTab('medical-history')">
+                    <svg viewBox="0 0 24 24"><path d="M19 3H5C3.9 3 3 3.9 3 5V19C3 20.1 3.9 21 5 21H19C20.1 21 21 20.1 21 19V5C21 3.9 20.1 3 19 3M19 19H5V5H19V19M17 12H7V10H17V12M17 16H7V14H17V16M17 8H7V6H17V8Z" /></svg>
+                    Healing Journey
+                </button>
+                <button type="button" class="action-btn btn-passbook" onclick="showTab('active-appointments')">
+                    <svg viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12S6.5 22 12 22 22 17.5 22 12 17.5 2 12 2M12 20C7.59 20 4 16.41 4 12S7.59 4 12 4 20 7.59 20 12 16.41 20 12 20M12.5 7H11V13L16.25 16.15L17 14.92L12.5 12.25V7Z" /></svg>
+                    Care Schedule
+                </button>
+                <button type="button" class="action-btn btn-profile" onclick="showTab('update-profile')">
+                    <svg viewBox="0 0 24 24"><path d="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z" /></svg>
+                    Profile
+                </button>
+                <button type="button" class="action-btn btn-triage" onclick="showTab('ai-triage')" style="color: #e07a5f;">
+                    <svg viewBox="0 0 24 24"><path d="M12,3A3,3 0 0,0 9,6C9,7.41 10,8.59 11.35,8.88C9,10.05 7,12.7 7,16H9C9,13.24 11.24,11 14,11V9C12.34,9 11,7.66 11,6C11,5.45 11.45,5 12,5C12.55,5 13,5.45 13,6A1,1 0 0,1 12,7H12.5C13.88,7 15,5.88 15,4.5C15,3.12 13.88,2 12.5,2C11.38,2 10.42,2.74 10.12,3.75L12,3M19,16A3,3 0 0,0 16,19C16,20.41 17,21.59 18.35,21.88C16,23.05 14,25.7 14,29H16C16,26.24 18.24,24 21,24V22C19.34,22 18,20.66 18,19C18,18.45 18.45,18 19,18C19.55,18 20,18.45 20,19A1,1 0 0,1 19,20H19.5C20.88,20 22,18.88 22,17.5C22,16.12 20.88,15 19.5,15C18.38,15 17.42,15.74 17.12,16.75L19,16" />
+                        <!-- Fallback simple Stethoscope SVG path -->
+                        <path d="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4M12,18A6,6 0 0,1 6,12H8A4,4 0 0,0 12,16A4,4 0 0,0 16,12H18A6,6 0 0,1 12,18Z"/>
+                    </svg>
+                    Symptom Checker
+                </button>
+            </div>
+
+            <!-- Toggled Action Panels -->
+            
+            <!-- Book Appointment -->
+            <div id="book-appointment" class="action-panel tab-content" style="display: none;">
+                <div class="panel-title">Request Doctor Consultation</div>
+                <form action="/patient/bookAppointment" method="post">
+                    <div class="form-group">
+                        <label>Select Healthcare Practitioner</label>
+                        <select name="doctorName" class="form-control" required>
+                            <option value="" disabled selected>Select a Doctor</option>
+                            <option th:each="doc : ${doctors}" 
+                                    th:value="${doc.name + ' (' + doc.specialization + ')'}" 
+                                    th:text="${doc.name + ' - ' + doc.specialization}">
+                                Dr. Smith - General
+                            </option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Preferred Date & Time</label>
+                        <input type="datetime-local" name="appointmentDate" class="form-control" required>
+                    </div>
+                    <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px; font-weight: 500;">
+                        * Note: Booking a care session adds a standard consultation fee of ₹250.00 to your active care balance.
+                    </p>
+                    <button type="submit" class="btn btn-primary">Submit Consultation Request</button>
+                </form>
+            </div>
+ 
+            <!-- AI Triage / Symptom Checker -->
+            <div id="ai-triage" class="action-panel tab-content" style="display: none;">
+                <div id="react-triage-root"></div>
+            </div>
+
+            <!-- Pay Bill -->
+            <div id="pay-bill" class="action-panel tab-content" style="display: none;">
+                <div class="panel-title">Pay Active Care Balance</div>
+                <form action="/patient/payBill" method="post">
+                    <div class="form-group">
+                        <label>Enter Amount to Pay (₹)</label>
+                        <input type="number" step="0.01" min="1" max="100000" name="amount" class="form-control" placeholder="Enter amount (e.g. 250)" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="background: linear-gradient(135deg, #df6e53 0%, #d06a4c 100%); border: none;">Process Payment</button>
+                </form>
+            </div>
+
+            <!-- Medical History -->
+            <div id="medical-history" class="action-panel tab-content" style="display: none;">
+                <div id="react-history-root"></div>
+            </div>
+
+            <!-- Active Appointments -->
+            <div id="active-appointments" class="action-panel tab-content" style="display: none;">
+                <div class="panel-title">Scheduled Care Sessions</div>
+                <div class="table-container">
+                    <table class="app-table">
+                        <thead>
+                            <tr>
+                                <th>Schedule ID</th>
+                                <th>Doctor</th>
+                                <th>Date & Time</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="app : ${appointments}">
+                                <td th:text="${'#' + app.id}">#1</td>
+                                <td th:text="${app.doctorName}">Dr. Smith</td>
+                                <td th:text="${app.appointmentDate}">12/12/2025, 10:00 AM</td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(appointments)}">
+                                <td colspan="3" style="text-align: center; color: #718096; padding: 25px; font-weight: 500;">No scheduled care sessions active.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Update Profile -->
+            <div id="update-profile" class="action-panel tab-content" style="display: none;">
+                <div class="panel-title">Update Patient Profile Details</div>
+                <form action="/patient/updateProfile" method="post">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" name="name" th:value="${patient.name}" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" name="email" th:value="${patient.email}" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" name="password" th:value="${patient.password}" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Age</label>
+                        <input type="number" name="age" th:value="${patient.age}" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Current Symptoms / Medical Context</label>
+                        <input type="text" name="disease" th:value="${patient.disease}" class="form-control" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Script to handle tabs toggle -->
+    <script>
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(function(el) {
+                el.style.display = 'none';
+            });
+            var target = document.getElementById(tabId);
+            if (target) {
+                target.style.display = 'block';
+                target.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+
+        const sse = new EventSource('/notification/stream');
+        sse.addEventListener('message', function(e) {
+            showToast(e.data);
+        });
+
+        function showToast(msg) {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerText = msg;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.animation = 'slideIn 0.3s cubic-bezier(0.4, 0, 0.2, 1) reverse';
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+    </script>
+    <!-- React Symptom Checker / AI Triage Component -->
+    <script type="text/babel" th:inline="none">
+        /*<![CDATA[*/
+        function SymptomChecker() {
+            const [step, setStep] = React.useState(1);
+            const [symptom, setSymptom] = React.useState('');
+            const [duration, setDuration] = React.useState('');
+            const [extra, setExtra] = React.useState([]);
+            const [date, setDate] = React.useState('');
+            
+            const getRecommendation = () => {
+                if (symptom === 'cardiology') {
+                    return { name: 'Dr. Ramesh Kumar (Cardiology)', spec: 'Cardiology', reason: 'your chest pain / cardiovascular concerns' };
+                } else if (symptom === 'pediatrics') {
+                    return { name: 'Dr. Anita Sharma (Pediatrics)', spec: 'Pediatrics', reason: 'child healthcare / pediatric symptoms' };
+                } else if (symptom === 'orthopedics') {
+                    return { name: 'Dr. Vikram Patel (Orthopedics)', spec: 'Orthopedics', reason: 'bone, joint, or musculoskeletal issues' };
+                } else {
+                    return { name: 'Dr. Sneha Reddy (General Medicine)', spec: 'General Medicine', reason: 'general illness, fever, or standard symptoms' };
+                }
+            };
+            
+            const recommendation = getRecommendation();
+
+            const handleSymptomSelect = (value) => {
+                setSymptom(value);
+                setStep(2);
+            };
+
+            const handleDurationSelect = (value) => {
+                setDuration(value);
+                setStep(3);
+            };
+
+            const handleExtraToggle = (value) => {
+                if (extra.includes(value)) {
+                    setExtra(extra.filter(item => item !== value));
+                } else {
+                    setExtra([...extra, value]);
+                }
+            };
+
+            return (
+                <div style={{ fontFamily: 'inherit', color: 'var(--text-main)' }}>
+                    <h3 style={{ fontSize: '18px', fontWeight: '800', borderBottom: '1px solid var(--border-color)', paddingBottom: '10px', marginBottom: '20px' }}>
+                        🩺 Compassionate Symptom Checker & Triage
+                    </h3>
+                    
+                    {/* Step Progress Dots */}
+                    <div style={{ display: 'flex', gap: '8px', marginBottom: '25px', justifyContent: 'center' }}>
+                        {[1, 2, 3, 4].map(s => (
+                            <div key={s} style={{
+                                width: '30px',
+                                height: '6px',
+                                borderRadius: '3px',
+                                backgroundColor: step === s ? 'var(--primary)' : 'var(--border-color)',
+                                transition: 'background-color 0.3s ease'
+                            }} />
+                        ))}
+                    </div>
+
+                    {/* Step 1: Select Main Symptom */}
+                    {step === 1 && (
+                        <div style={{ animation: 'fadeIn 0.3s ease forwards' }}>
+                            <p style={{ fontSize: '14px', marginBottom: '20px', color: 'var(--text-muted)', fontWeight: '500', textAlign: 'center' }}>
+                                Welcome to our care guidance helper. Please select your primary area of concern:
+                            </p>
+                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                                <button type="button" onClick={() => handleSymptomSelect('cardiology')} className="btn btn-secondary" style={{ padding: '20px 15px', flexDirection: 'column', height: 'auto', gap: '8px', fontSize: '14px' }}>
+                                    <span style={{ fontSize: '24px' }}>❤️</span>
+                                    <strong>Chest / Heart Issues</strong>
+                                </button>
+                                <button type="button" onClick={() => handleSymptomSelect('pediatrics')} className="btn btn-secondary" style={{ padding: '20px 15px', flexDirection: 'column', height: 'auto', gap: '8px', fontSize: '14px' }}>
+                                    <span style={{ fontSize: '24px' }}>🧸</span>
+                                    <strong>Pediatric / Child Care</strong>
+                                </button>
+                                <button type="button" onClick={() => handleSymptomSelect('orthopedics')} className="btn btn-secondary" style={{ padding: '20px 15px', flexDirection: 'column', height: 'auto', gap: '8px', fontSize: '14px' }}>
+                                    <span style={{ fontSize: '24px' }}>🦴</span>
+                                    <strong>Bones / Joints / Spine</strong>
+                                </button>
+                                <button type="button" onClick={() => handleSymptomSelect('general')} className="btn btn-secondary" style={{ padding: '20px 15px', flexDirection: 'column', height: 'auto', gap: '8px', fontSize: '14px' }}>
+                                    <span style={{ fontSize: '24px' }}>🤒</span>
+                                    <strong>General / Fever / Cough</strong>
+                                </button>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Step 2: Select Duration */}
+                    {step === 2 && (
+                        <div style={{ animation: 'fadeIn 0.3s ease forwards' }}>
+                            <p style={{ fontSize: '14px', marginBottom: '20px', color: 'var(--text-muted)', fontWeight: '500', textAlign: 'center' }}>
+                                How long have you been experiencing these symptoms?
+                            </p>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                                <button type="button" onClick={() => handleDurationSelect('today')} className="btn btn-secondary" style={{ padding: '15px', justifyContent: 'flex-start', fontSize: '14px' }}>
+                                    🌅 Just started today
+                                </button>
+                                <button type="button" onClick={() => handleDurationSelect('few-days')} className="btn btn-secondary" style={{ padding: '15px', justifyContent: 'flex-start', fontSize: '14px' }}>
+                                    ⏳ For a few days
+                                </button>
+                                <button type="button" onClick={() => handleDurationSelect('week+')} className="btn btn-secondary" style={{ padding: '15px', justifyContent: 'flex-start', fontSize: '14px' }}>
+                                    📅 Over a week or chronically
+                                </button>
+                            </div>
+                            <button type="button" onClick={() => setStep(1)} className="btn btn-white" style={{ marginTop: '20px' }}>
+                                &larr; Back
+                            </button>
+                        </div>
+                    )}
+
+                    {/* Step 3: Secondary Checklist */}
+                    {step === 3 && (
+                        <div style={{ animation: 'fadeIn 0.3s ease forwards' }}>
+                            <p style={{ fontSize: '14px', marginBottom: '20px', color: 'var(--text-muted)', fontWeight: '500', textAlign: 'center' }}>
+                                Are you experiencing any of these supplementary symptoms? (Select all that apply)
+                            </p>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '20px' }}>
+                                {['Fatigue or low energy', 'Mild dizziness', 'Loss of appetite', 'Sleep disturbance'].map(s => (
+                                    <label key={s} style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '14px', cursor: 'pointer', padding: '12px', background: 'var(--bg-main)', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
+                                        <input type="checkbox" checked={extra.includes(s)} onChange={() => handleExtraToggle(s)} style={{ width: '18px', height: '18px', accentColor: 'var(--primary)' }} />
+                                        {s}
+                                    </label>
+                                ))}
+                            </div>
+                            <div style={{ display: 'flex', gap: '10px' }}>
+                                <button type="button" onClick={() => setStep(2)} className="btn btn-white">
+                                    &larr; Back
+                                </button>
+                                <button type="button" onClick={() => setStep(4)} className="btn btn-primary" style={{ flex: 1 }}>
+                                    Analyze Symptoms &rarr;
+                                </button>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Step 4: AI Recommendations & Booking */}
+                    {step === 4 && (
+                        <div style={{ animation: 'fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards' }}>
+                            <div style={{ background: 'var(--success-light)', border: '1px solid var(--border-color)', borderRadius: '12px', padding: '20px', marginBottom: '20px', color: 'var(--text-main)' }}>
+                                <h4 style={{ color: 'var(--success)', fontWeight: '700', fontSize: '15px', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                    💚 Diagnostic Guidance & Care Recommendation
+                                </h4>
+                                <p style={{ fontSize: '14px', lineHeight: '1.6' }}>
+                                    Based on your analysis, we recommend scheduling a visit with <strong>{recommendation.name}</strong> to review {recommendation.reason} lasting {duration === 'today' ? 'less than a day' : duration === 'few-days' ? 'a few days' : 'a week or more'}.
+                                </p>
+                                {extra.length > 0 && (
+                                    <p style={{ fontSize: '13px', marginTop: '10px', color: 'var(--text-muted)', fontWeight: '500' }}>
+                                        Additional considerations: {extra.join(', ')}.
+                                    </p>
+                                )}
+                            </div>
+                            
+                            <form action="/patient/bookAppointment" method="post" style={{ background: 'var(--bg-main)', borderRadius: '12px', padding: '20px', border: '1px solid var(--border-color)' }}>
+                                <input type="hidden" name="doctorName" value={recommendation.name} />
+                                
+                                <div className="form-group" style={{ marginBottom: '15px' }}>
+                                    <label style={{ fontSize: '11px', fontWeight: '800', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                                        Recommended Practitioner
+                                    </label>
+                                    <input type="text" value={recommendation.name} disabled className="form-control" style={{ background: '#e2e8f0', cursor: 'not-allowed', fontWeight: '600' }} />
+                                </div>
+                                
+                                <div className="form-group" style={{ marginBottom: '15px' }}>
+                                    <label style={{ fontSize: '11px', fontWeight: '800', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                                        Select Appointment Date & Time
+                                    </label>
+                                    <input type="datetime-local" name="appointmentDate" value={date} onChange={(e) => setDate(e.target.value)} required className="form-control" />
+                                </div>
+
+                                <div style={{ display: 'flex', gap: '10px', marginTop: '20px' }}>
+                                    <button type="button" onClick={() => setStep(3)} className="btn btn-white">
+                                        &larr; Back
+                                    </button>
+                                    <button type="submit" className="btn btn-primary" style={{ flex: 1 }} disabled={!date}>
+                                        Confirm Booking
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        function LiveChat() {
+            const [isOpen, setIsOpen] = React.useState(false);
+            const [messages, setMessages] = React.useState([
+                { sender: 'bot', text: 'Hello! I am your HMS Virtual Care Assistant. How can I help you feel better today?' }
+            ]);
+            const [input, setInput] = React.useState('');
+            const chatEndRef = React.useRef(null);
+
+            React.useEffect(() => {
+                if (chatEndRef.current) {
+                    chatEndRef.current.scrollIntoView({ behavior: 'smooth' });
+                }
+            }, [messages, isOpen]);
+
+            const handleSend = (e) => {
+                e.preventDefault();
+                if (!input.trim()) return;
+
+                const userMsg = { sender: 'user', text: input };
+                setMessages(prev => [...prev, userMsg]);
+                const query = input.toLowerCase();
+                setInput('');
+
+                // Simulate bot response after 1 sec
+                setTimeout(() => {
+                    let botText = "Thank you for sharing. We are here to support your healing. Let us know if you need to schedule a consultation with one of our practitioners!";
+                    if (query.includes('appointment') || query.includes('book') || query.includes('schedule') || query.includes('doctor')) {
+                        botText = "You can request care or schedule an appointment using our 'Symptom Checker' wizard or through the 'Request Care' tab.";
+                    } else if (query.includes('bill') || query.includes('invoice') || query.includes('pay') || query.includes('money')) {
+                        botText = "To check your active care balance and process payments, open the 'Pay Bill' panel. You can download billing invoices there too.";
+                    } else if (query.includes('history') || query.includes('record') || query.includes('journey')) {
+                        botText = "Your past treatments and diagnostic records are documented in the 'Healing Journey' section.";
+                    } else if (query.includes('profile') || query.includes('symptom') || query.includes('update')) {
+                        botText = "You can update your name, contact email, and active health symptoms in the 'Profile' section.";
+                    }
+                    setMessages(prev => [...prev, { sender: 'bot', text: botText }]);
+                }, 1000);
+            };
+
+            return (
+                <div className="chat-widget">
+                    <button className="chat-bubble-btn" onClick={() => setIsOpen(!isOpen)}>
+                        {isOpen ? (
+                            <svg style={{ width: '24px', height: '24px', fill: 'white' }} viewBox="0 0 24 24">
+                                <path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,18L6.41,19L12,13.41L17.59,19L19,18L13.41,12L19,6.41Z" />
+                            </svg>
+                        ) : (
+                            <svg style={{ width: '24px', height: '24px', fill: 'white' }} viewBox="0 0 24 24">
+                                <path d="M20,2H4A2,2 0 0,0 2,4V22L6,18H20A2,2 0 0,0 22,16V4A2,2 0 0,0 20,2M20,16H5.17L4,17.17V4H20V16Z" />
+                            </svg>
+                        )}
+                    </button>
+
+                    {isOpen && (
+                        <div className="chat-box" style={{ zIndex: 10000 }}>
+                            <div className="chat-header">
+                                <h4>💬 Care Support Assistant</h4>
+                                <span style={{ fontSize: '11px', opacity: 0.8 }}>Online</span>
+                            </div>
+                            <div className="chat-body-content">
+                                {messages.map((m, idx) => (
+                                    <div key={idx} className={`chat-message ${m.sender}`}>
+                                        {m.text}
+                                    </div>
+                                ))}
+                                <div ref={chatEndRef} />
+                            </div>
+                            <form className="chat-footer" onSubmit={handleSend}>
+                                <input
+                                    type="text"
+                                    value={input}
+                                    onChange={(e) => setInput(e.target.value)}
+                                    placeholder="Type your message..."
+                                    className="chat-input"
+                                />
+                                <button type="submit" className="btn btn-primary" style={{ padding: '6px 12px', fontSize: '12px' }}>
+                                    Send
+                                </button>
+                            </form>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        function WellnessVitalTracker() {
+            const [tab, setTab] = React.useState('records'); // 'records' or 'logs'
+            const [clinicalRecords, setClinicalRecords] = React.useState(window.patientMedicalRecords || []);
+            
+            const [vitals, setVitals] = React.useState(() => {
+                const saved = localStorage.getItem('hms_patient_vitals');
+                return saved ? JSON.parse(saved) : [
+                    { date: '10/06', mood: 'Calm', pain: 4, sleep: 7, temp: 36.8 },
+                    { date: '11/06', mood: 'Calm', pain: 3, sleep: 8, temp: 36.6 },
+                    { date: '12/06', mood: 'Happy', pain: 2, sleep: 8, temp: 36.5 }
+                ];
+            });
+
+            const [mood, setMood] = React.useState('Calm');
+            const [pain, setPain] = React.useState(3);
+            const [sleep, setSleep] = React.useState(8);
+            const [temp, setTemp] = React.useState(36.6);
+
+            const handleSaveLog = (e) => {
+                e.preventDefault();
+                const today = new Date();
+                const dateStr = today.getDate() + '/' + (today.getMonth() + 1).toString().padStart(2, '0');
+                const newLog = { date: dateStr, mood, pain: Number(pain), sleep: Number(sleep), temp: Number(temp) };
+                const updated = [...vitals, newLog];
+                setVitals(updated);
+                localStorage.setItem('hms_patient_vitals', JSON.stringify(updated));
+                
+                setMood('Calm');
+                setPain(3);
+                setSleep(8);
+                setTemp(36.6);
+                alert('Daily vital log saved! Your healing journey chart has been updated.');
+            };
+
+            const renderChart = () => {
+                if (vitals.length === 0) return null;
+                
+                const chartWidth = 500;
+                const chartHeight = 120;
+                const padding = 20;
+                
+                const maxEntries = vitals.slice(-6);
+                const stepX = (chartWidth - padding * 2) / (maxEntries.length - 1 || 1);
+                
+                const getPainY = (p) => {
+                    const ratio = (p - 1) / 9;
+                    return chartHeight - padding - ratio * (chartHeight - padding * 2);
+                };
+                
+                const getSleepY = (s) => {
+                    const ratio = s / 12;
+                    return chartHeight - padding - ratio * (chartHeight - padding * 2);
+                };
+
+                const painPoints = maxEntries.map((e, idx) => `${padding + idx * stepX},${getPainY(e.pain)}`).join(' ');
+                const sleepPoints = maxEntries.map((e, idx) => `${padding + idx * stepX},${getSleepY(e.sleep)}`).join(' ');
+
+                return (
+                    <div style={{ background: '#ffffff', border: '1px solid var(--border-color)', borderRadius: '12px', padding: '16px', marginBottom: '20px' }}>
+                        <h4 style={{ fontSize: '13px', fontWeight: '800', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '15px' }}>
+                            📈 Wellness Trends (Last {maxEntries.length} Days)
+                        </h4>
+                        
+                        <div style={{ display: 'flex', gap: '15px', fontSize: '12px', marginBottom: '10px', justifyContent: 'center' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                <div style={{ width: '12px', height: '3px', background: '#df6e53' }} />
+                                <span style={{ color: 'var(--text-muted)' }}>Pain Level (Lower is Better)</span>
+                            </div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                <div style={{ width: '12px', height: '3px', background: '#3f6a58' }} />
+                                <span style={{ color: 'var(--text-muted)' }}>Sleep Duration (Hours)</span>
+                            </div>
+                        </div>
+
+                        <div style={{ overflowX: 'auto', width: '100%' }}>
+                            <svg viewBox={`0 0 ${chartWidth} ${chartHeight}`} style={{ width: '100%', height: '130px', display: 'block' }}>
+                                {[0.25, 0.5, 0.75].map((r, idx) => (
+                                    <line key={idx} x1={padding} y1={padding + r * (chartHeight - padding * 2)} x2={chartWidth - padding} y2={padding + r * (chartHeight - padding * 2)} stroke="var(--border-color)" strokeWidth="0.5" strokeDasharray="3,3" />
+                                ))}
+                                
+                                {maxEntries.length > 1 && (
+                                    <polyline fill="none" stroke="#df6e53" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" points={painPoints} />
+                                )}
+                                {maxEntries.map((e, idx) => (
+                                    <circle key={`p-${idx}`} cx={padding + idx * stepX} cy={getPainY(e.pain)} r="4" fill="#df6e53" stroke="#ffffff" strokeWidth="1" />
+                                ))}
+
+                                {maxEntries.length > 1 && (
+                                    <polyline fill="none" stroke="#3f6a58" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" points={sleepPoints} />
+                                )}
+                                {maxEntries.map((e, idx) => (
+                                    <circle key={`s-${idx}`} cx={padding + idx * stepX} cy={getSleepY(e.sleep)} r="4" fill="#3f6a58" stroke="#ffffff" strokeWidth="1" />
+                                ))}
+                                
+                                {maxEntries.map((e, idx) => (
+                                    <text key={`l-${idx}`} x={padding + idx * stepX} y={chartHeight - 4} fontSize="9" textAnchor="middle" fill="var(--text-muted)" fontWeight="600">
+                                        {e.date}
+                                    </text>
+                                ))}
+                            </svg>
+                        </div>
+                    </div>
+                );
+            };
+
+            return (
+                <div>
+                    <div style={{ display: 'flex', gap: '10px', marginBottom: '20px', borderBottom: '1px solid var(--border-color)', paddingBottom: '12px' }}>
+                        <button type="button" onClick={() => setTab('records')} className="btn" style={{ background: tab === 'records' ? 'var(--primary)' : 'transparent', color: tab === 'records' ? 'white' : 'var(--text-main)', border: tab === 'records' ? 'none' : '1px solid var(--border-color)' }}>
+                            📂 Clinical Records
+                        </button>
+                        <button type="button" onClick={() => setTab('logs')} className="btn" style={{ background: tab === 'logs' ? 'var(--primary)' : 'transparent', color: tab === 'logs' ? 'white' : 'var(--text-main)', border: tab === 'logs' ? 'none' : '1px solid var(--border-color)' }}>
+                            📝 Daily Vital Logs
+                        </button>
+                    </div>
+
+                    {tab === 'records' && (
+                        <div>
+                            <h3 className="panel-title" style={{ border: 'none', padding: 0, marginBottom: '15px' }}>My Healing Journey (Clinical Records)</h3>
+                            <div className="table-container">
+                                <table class="app-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Record ID</th>
+                                            <th>Diagnosis</th>
+                                            <th>Treatment & Care Plan</th>
+                                            <th>Date Of Record</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {clinicalRecords.map(r => (
+                                            <tr key={r.id}>
+                                                <td>#{r.id}</td>
+                                                <td>
+                                                    <span className="badge badge-blue">{r.diagnosis}</span>
+                                                </td>
+                                                <td>{r.treatment}</td>
+                                                <td style={{ color: 'var(--text-muted)' }}>{r.date}</td>
+                                            </tr>
+                                        ))}
+                                        {clinicalRecords.length === 0 && (
+                                            <tr>
+                                                <td colSpan="4" style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '25px' }}>
+                                                    No clinical records found on your healing journey.
+                                                </td>
+                                            </tr>
+                                        )}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    )}
+
+                    {tab === 'logs' && (
+                        <div style={{ animation: 'fadeIn 0.3s ease forwards' }}>
+                            {renderChart()}
+
+                            <div style={{ background: '#ffffff', border: '1px solid var(--border-color)', borderRadius: '12px', padding: '20px' }}>
+                                <h4 style={{ fontWeight: '700', fontSize: '14px', color: 'var(--text-main)', marginBottom: '15px' }}>
+                                    Log Today's Wellness Metrics
+                                </h4>
+                                
+                                <form onSubmit={handleSaveLog}>
+                                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px', marginBottom: '15px' }}>
+                                        <div className="form-group" style={{ margin: 0 }}>
+                                            <label style={{ fontSize: '11px', fontWeight: '800', color: 'var(--text-muted)' }}>Today's Mood</label>
+                                            <select value={mood} onChange={(e) => setMood(e.target.value)} className="form-control" required style={{ padding: '8px 12px' }}>
+                                                <option value="Happy">✨ Peaceful / Happy</option>
+                                                <option value="Calm">🌱 Calming / Balanced</option>
+                                                <option value="Fatigued">💤 Fatigued / Tired</option>
+                                                <option value="Tense">😰 Tense / In Pain</option>
+                                            </select>
+                                        </div>
+                                        <div className="form-group" style={{ margin: 0 }}>
+                                            <label style={{ fontSize: '11px', fontWeight: '800', color: 'var(--text-muted)' }}>Temperature (°C)</label>
+                                            <input type="number" step="0.1" min="35" max="42" value={temp} onChange={(e) => setTemp(e.target.value)} className="form-control" required style={{ padding: '8px 12px' }} />
+                                        </div>
+                                    </div>
+
+                                    <div className="form-group" style={{ marginBottom: '15px' }}>
+                                        <label style={{ fontSize: '11px', fontWeight: '800', color: 'var(--text-muted)', display: 'flex', justifyContent: 'space-between' }}>
+                                            <span>Pain Level (1-10)</span>
+                                            <strong>{pain} / 10</strong>
+                                        </label>
+                                        <input type="range" min="1" max="10" value={pain} onChange={(e) => setPain(e.target.value)} style={{ width: '100%', accentColor: '#df6e53' }} />
+                                    </div>
+
+                                    <div className="form-group" style={{ marginBottom: '20px' }}>
+                                        <label style={{ fontSize: '11px', fontWeight: '800', color: 'var(--text-muted)', display: 'flex', justifyContent: 'space-between' }}>
+                                            <span>Sleep Hours Last Night</span>
+                                            <strong>{sleep} hrs</strong>
+                                        </label>
+                                        <input type="range" min="0" max="12" value={sleep} onChange={(e) => setSleep(e.target.value)} style={{ width: '100%', accentColor: '#3f6a58' }} />
+                                    </div>
+
+                                    <button type="submit" className="btn btn-primary" style={{ width: '100%', padding: '12px' }}>
+                                        Save Wellness Entry
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        const rootTriage = ReactDOM.createRoot(document.getElementById('react-triage-root'));
+        rootTriage.render(<SymptomChecker />);
+
+        const rootChat = ReactDOM.createRoot(document.getElementById('react-chat-root'));
+        rootChat.render(<LiveChat />);
+
+        const rootHistory = ReactDOM.createRoot(document.getElementById('react-history-root'));
+        rootHistory.render(<WellnessVitalTracker />);
+        /*]]>*/
+    </script>
+    <div id="react-chat-root"></div>
+    <div class="toast-container" id="toastContainer"></div>
+</body>
+</html>
